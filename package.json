@@ -1,0 +1,17 @@
+{
+  "name": "philippine-tourism-guide-system",
+  "version": "1.0.0",
+  "description": "Public-facing tourism guide system for the Philippines with maps, pins, feedback, comments, analytics, and PWA support.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "tourism",
+    "philippines",
+    "pwa",
+    "mapping",
+    "feedback"
+  ],
+  "license": "MIT"
+}

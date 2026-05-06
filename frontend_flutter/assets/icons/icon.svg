@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a7b83" />
+      <stop offset="100%" stop-color="#d96851" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)" />
+  <path
+    d="M256 104c-70.7 0-128 57.3-128 128 0 92.2 101.8 168.8 117.2 179.8a18.5 18.5 0 0 0 21.6 0C282.2 400.8 384 324.2 384 232c0-70.7-57.3-128-128-128Z"
+    fill="#fff2df"
+  />
+  <circle cx="256" cy="232" r="54" fill="#0d5b67" />
+  <path
+    d="M153 378c45-30 88-46 129-46 41 0 84 16 129 46-35 24-82 40-129 40s-94-16-129-40Z"
+    fill="#ffb15c"
+    opacity="0.9"
+  />
+  <text
+    x="256"
+    y="470"
+    text-anchor="middle"
+    font-family="Manrope, Arial, sans-serif"
+    font-size="52"
+    font-weight="800"
+    fill="#fff2df"
+  >
+    TG PH
+  </text>
+</svg>

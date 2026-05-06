@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: tourism-guide-ph-api
+    runtime: python
+    plan: free
+    buildCommand: |
+      cd backend_fastapi
+      python3 -m venv .venv
+      source .venv/bin/activate
+      pip install -r requirements.txt
+    startCommand: |
+      cd backend_fastapi
+      source .venv/bin/activate
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: API_PORT
+        value: 8000
+      # CORS - Set to your production domain
+      - key: FRONTEND_ORIGINS
+        value: "*"
+      # For production, use PRODUCTION_ORIGINS instead
+      - key: PRODUCTION_ORIGINS
+        value: "https://yourdomain.com,https://www.yourdomain.com"
+      # JWT Secret - MUST be set to a strong random value
+      - key: JWT_SECRET
+        generateValue: true
+        # Note: Render will generate a random value; override with your own in dashboard
+      # OAuth - Fill these in Render dashboard with your real credentials
+      - key: GOOGLE_CLIENT_ID
+        fromSecret: google_client_id
+      - key: GOOGLE_CLIENT_SECRET
+        fromSecret: google_client_secret
+      - key: FACEBOOK_APP_ID
+        fromSecret: facebook_app_id
+      - key: FACEBOOK_APP_SECRET
+        fromSecret: facebook_app_secret
+      # Production HTTPS redirect URIs
+      - key: PRODUCTION_OAUTH_REDIRECT_URI
+        value: "https://yourdomain.com/api/auth/callback.html"
+      - key: PRODUCTION_ALLOWED_REDIRECTS
+        value: "https://yourdomain.com/api/auth/callback.html,https://www.yourdomain.com/api/auth/callback.html"
+      # Development fallbacks (for local testing, ignored in production)
+      - key: OAUTH_REDIRECT_URI
+        value: "http://localhost:8000/api/auth/callback.html"
+      - key: ALLOWED_OAUTH_REDIRECTS
+        value: "http://localhost:8000/api/auth/callback.html,http://localhost:3000/api/auth/callback.html"
+      # Optional Firebase (uncomment and configure if using)
+      # - key: USE_FIREBASE
+      #   value: "true"
+      # - key: FIREBASE_CREDENTIALS_PATH
+      #   value: "/opt/render/project/src/firebase-service-account.json"
+      # - key: FIREBASE_STORAGE_BUCKET
+      #   value: "your-project.appspot.com"

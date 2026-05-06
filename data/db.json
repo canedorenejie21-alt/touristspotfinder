@@ -1,0 +1,370 @@
+{
+  "locations": [
+    {
+      "id": 1,
+      "name": "Bud Bongao Peak",
+      "region": "Mindanao",
+      "province": "Tawi-Tawi",
+      "city": "Bongao",
+      "latitude": 5.0361,
+      "longitude": 119.7716,
+      "description": "A sacred mountain destination known for its panoramic view, cultural value, and trekking experience.",
+      "tags": [
+        "Hiking",
+        "Culture",
+        "Viewpoint"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Intramuros",
+      "region": "Luzon",
+      "province": "Metro Manila",
+      "city": "Manila",
+      "latitude": 14.5896,
+      "longitude": 120.9747,
+      "description": "A historic walled city that highlights Spanish-era architecture, museums, and heritage tours.",
+      "tags": [
+        "History",
+        "Museums",
+        "City Walk"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Mayon Volcano",
+      "region": "Luzon",
+      "province": "Albay",
+      "city": "Legazpi",
+      "latitude": 13.257,
+      "longitude": 123.6857,
+      "description": "One of the country's most iconic natural landmarks, famous for its near-perfect cone shape.",
+      "tags": [
+        "Nature",
+        "Scenic",
+        "Adventure"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "El Nido",
+      "region": "Luzon",
+      "province": "Palawan",
+      "city": "El Nido",
+      "latitude": 11.2027,
+      "longitude": 119.4028,
+      "description": "A world-famous island destination with limestone cliffs, lagoons, and crystal-clear waters.",
+      "tags": [
+        "Island",
+        "Beach",
+        "Boat Tour"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Chocolate Hills",
+      "region": "Visayas",
+      "province": "Bohol",
+      "city": "Carmen",
+      "latitude": 9.8295,
+      "longitude": 124.1435,
+      "description": "A unique geological formation of rolling hills that turn brown during the dry season.",
+      "tags": [
+        "Nature",
+        "Landscape",
+        "Family Trip"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Kawasan Falls",
+      "region": "Visayas",
+      "province": "Cebu",
+      "city": "Badian",
+      "latitude": 9.8084,
+      "longitude": 123.3747,
+      "description": "A popular waterfall destination with turquoise water and canyoneering activities.",
+      "tags": [
+        "Waterfall",
+        "Adventure",
+        "Swimming"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Boracay White Beach",
+      "region": "Visayas",
+      "province": "Aklan",
+      "city": "Malay",
+      "latitude": 11.9674,
+      "longitude": 121.9248,
+      "description": "A vibrant beach destination known for powdery white sand, sunsets, and nightlife.",
+      "tags": [
+        "Beach",
+        "Nightlife",
+        "Relaxation"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Siargao Cloud 9",
+      "region": "Mindanao",
+      "province": "Surigao del Norte",
+      "city": "General Luna",
+      "latitude": 9.8482,
+      "longitude": 126.0459,
+      "description": "A surf and island-hopping hotspot that blends adventure, scenery, and laid-back travel.",
+      "tags": [
+        "Surfing",
+        "Island",
+        "Adventure"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Mount Apo Natural Park",
+      "region": "Mindanao",
+      "province": "Davao del Sur",
+      "city": "Digos",
+      "latitude": 6.9877,
+      "longitude": 125.2699,
+      "description": "The country's highest mountain and a favorite destination for trekking and eco-tourism.",
+      "tags": [
+        "Hiking",
+        "Nature",
+        "Eco-tourism"
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "id": 4,
+      "userId": 6,
+      "visitorName": "renejay canedo",
+      "note": "",
+      "latitude": 5.028755,
+      "longitude": 119.769623,
+      "locationId": 1,
+      "customPlaceName": "",
+      "createdAt": "2026-04-26T10:30:42.778Z"
+    },
+    {
+      "id": 1,
+      "visitorName": "Luna",
+      "note": "Great sunrise and trail experience.",
+      "latitude": 5.0358,
+      "longitude": 119.7725,
+      "locationId": 1,
+      "customPlaceName": "",
+      "createdAt": "2026-03-25T06:20:00.000Z"
+    },
+    {
+      "id": 2,
+      "visitorName": "Marco",
+      "note": "White sand was amazing.",
+      "latitude": 11.9682,
+      "longitude": 121.9255,
+      "locationId": 7,
+      "customPlaceName": "",
+      "createdAt": "2026-03-26T09:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "visitorName": "Aira",
+      "note": "Amazing history tour.",
+      "latitude": 14.5893,
+      "longitude": 120.9751,
+      "locationId": 2,
+      "customPlaceName": "",
+      "createdAt": "2026-03-27T12:15:00.000Z"
+    }
+  ],
+  "feedback": [
+    {
+      "id": 1,
+      "name": "Kei",
+      "message": "Bud Bongao is peaceful and worth the hike.",
+      "rating": 5,
+      "locationId": 1,
+      "createdAt": "2026-03-26T08:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Nica",
+      "message": "Kawasan Falls is refreshing and easy to recommend.",
+      "rating": 4,
+      "locationId": 6,
+      "createdAt": "2026-03-27T10:10:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Sean",
+      "message": "Siargao felt vibrant and relaxing at the same time.",
+      "rating": 5,
+      "locationId": 8,
+      "createdAt": "2026-03-28T16:45:00.000Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": 3,
+      "userId": 6,
+      "name": "renejay canedo",
+      "provider": "google",
+      "comment": "gvrergebbfver",
+      "createdAt": "2026-04-26T10:30:31.893Z"
+    },
+    {
+      "id": 1,
+      "name": "Tess",
+      "comment": "Anyone who visited Tawi-Tawi recently, kumusta ang trail conditions sa Bud Bongao?",
+      "createdAt": "2026-03-28T07:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Jules",
+      "comment": "Nagustuhan ko yung idea na puwedeng mag-save ng sariling visited pins sa map.",
+      "createdAt": "2026-03-29T11:05:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "displayName": "Test User",
+      "email": "test@example.com",
+      "provider": "google",
+      "initials": "TU",
+      "createdAt": "2026-04-24T07:52:02.357Z",
+      "lastLoginAt": "2026-04-24T07:52:02.357Z"
+    },
+    {
+      "id": 2,
+      "displayName": "Test User",
+      "email": "test2@example.com",
+      "provider": "google",
+      "initials": "TU",
+      "createdAt": "2026-04-24T07:53:08.785Z",
+      "lastLoginAt": "2026-04-24T07:53:08.864Z"
+    },
+    {
+      "id": 3,
+      "displayName": "Test User 2",
+      "email": "test22@example.com",
+      "provider": "google",
+      "initials": "TU",
+      "createdAt": "2026-04-24T07:56:16.877Z",
+      "lastLoginAt": "2026-04-24T07:56:16.877Z"
+    },
+    {
+      "id": 4,
+      "displayName": "Photo Test",
+      "email": "phototest@example.com",
+      "provider": "google",
+      "initials": "PT",
+      "createdAt": "2026-04-24T08:22:52.070Z",
+      "lastLoginAt": "2026-04-24T08:22:52.070Z"
+    },
+    {
+      "id": 5,
+      "displayName": "Browser Test",
+      "email": "browsertest@example.com",
+      "provider": "google",
+      "initials": "BT",
+      "createdAt": "2026-04-24T08:25:40.670Z",
+      "lastLoginAt": "2026-04-24T08:25:40.670Z"
+    },
+    {
+      "id": 6,
+      "displayName": "renejay canedo",
+      "email": "canedorenejie21@gmail.com",
+      "provider": "google",
+      "initials": "RC",
+      "createdAt": "2026-04-26T10:29:02.885Z",
+      "lastLoginAt": "2026-04-26T10:29:02.885Z"
+    },
+    {
+      "id": 7,
+      "displayName": "Renejay Canedo",
+      "email": "canedorenejie21@gmail.com",
+      "provider": "facebook",
+      "initials": "RC",
+      "createdAt": "2026-04-26T10:31:35.949Z",
+      "lastLoginAt": "2026-04-26T10:31:35.949Z"
+    },
+    {
+      "id": 8,
+      "displayName": "dododng hotdoig",
+      "email": "canedojomark12@gmail.com",
+      "provider": "google",
+      "initials": "DH",
+      "createdAt": "2026-04-26T10:34:13.459Z",
+      "lastLoginAt": "2026-04-26T10:34:13.459Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "token": "f360a95f-4c91-461c-82c5-d5300e755d44",
+      "createdAt": "2026-04-24T07:52:02.358Z"
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "token": "e1f66e39-bc7b-4b6d-924d-8b041058f6e6",
+      "createdAt": "2026-04-24T07:53:08.864Z"
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "token": "6c0ebe74-c9e3-47ed-8a71-1a235f92d812",
+      "createdAt": "2026-04-24T07:56:16.877Z"
+    },
+    {
+      "id": 4,
+      "userId": 4,
+      "token": "1513f2b6-1f78-43d7-907f-1c43cd926e33",
+      "createdAt": "2026-04-24T08:22:52.070Z"
+    },
+    {
+      "id": 5,
+      "userId": 5,
+      "token": "e5ba671a-51f4-4a50-97fd-34903a438e37",
+      "createdAt": "2026-04-24T08:25:40.670Z"
+    }
+  ],
+  "photos": [
+    {
+      "id": 4,
+      "userId": 8,
+      "locationId": 1,
+      "caption": "sdgergh",
+      "url": "/uploads/1777200288621-ebd77d77-screenshot-from-2026-04-26-16-44-14.png",
+      "createdAt": "2026-04-26T10:44:48.623Z"
+    },
+    {
+      "id": 3,
+      "userId": 6,
+      "locationId": 1,
+      "caption": "defgergerg",
+      "url": "/uploads/1777199417301-4017fe19-screenshot-from-2026-04-26-16-43-59.png",
+      "createdAt": "2026-04-26T10:30:17.302Z"
+    },
+    {
+      "id": 2,
+      "userId": 5,
+      "locationId": 2,
+      "caption": "Browser upload test",
+      "url": "/uploads/1777019935610-c332fa59-browser-test.png",
+      "createdAt": "2026-04-24T08:38:55.611Z"
+    },
+    {
+      "id": 1,
+      "userId": 4,
+      "locationId": 1,
+      "caption": "Test photo upload",
+      "url": "/uploads/1777019021816-9f1cae84-test.png",
+      "createdAt": "2026-04-24T08:23:41.821Z"
+    }
+  ]
+}

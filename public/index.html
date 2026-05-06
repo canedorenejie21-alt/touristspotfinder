@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A public-facing tourism guide system for the Philippines with maps, social-style login, tourist photo uploads, recommendations, analytics, and PWA support."
+    />
+    <title>Tourism Guide PH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <nav class="topbar">
+          <div class="brand">
+            <span class="brand-mark">TG</span>
+            <div>
+              <p class="eyebrow">Philippines-wide public tourism system</p>
+              <h1>Tourism Guide PH</h1>
+            </div>
+          </div>
+          <a class="install-link" href="#pwa">Install App</a>
+        </nav>
+
+        <div class="hero-grid">
+          <section class="hero-copy">
+            <p class="kicker">Smart travel, social sign-in, route planning, and tourist-generated media</p>
+            <h2>Explore the Philippines, get directions, pin your trip, and share real travel moments.</h2>
+            <p class="lead">
+              Travelers can browse featured spots nationwide, sign in with Google-style or Facebook-style access, pin visited
+              locations, upload photos, leave ratings, and help other tourists with comments and recommendations.
+            </p>
+
+            <div class="hero-actions">
+              <button id="findMeButton" class="primary-button" type="button">Find My Location</button>
+              <button id="saveCurrentLocationButton" class="secondary-button" type="button">Pin My Current Spot</button>
+            </div>
+
+            <div class="stat-grid" id="statGrid">
+              <article class="stat-card">
+                <span class="stat-label">Tourist spots</span>
+                <strong id="totalLocations">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">User pins</span>
+                <strong id="totalPins">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Average rating</span>
+                <strong id="averageRating">0.0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Photo uploads</span>
+                <strong id="totalPhotos">0</strong>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Signed-in travelers</span>
+                <strong id="totalUsers">0</strong>
+              </article>
+            </div>
+          </section>
+
+          <aside class="hero-panel">
+            <section class="auth-card">
+              <div class="section-heading">
+                <div>
+                  <p class="section-tag">Account access</p>
+                  <h2>Social-style login</h2>
+                </div>
+              </div>
+
+              <div id="sessionCard" class="session-card">
+                <div id="sessionBadge" class="session-badge">Guest Mode</div>
+                <p id="sessionText" class="session-text">Browse freely, then sign in to post pins, feedback, comments, and photos.</p>
+              </div>
+
+              <form id="authForm" class="stack-form auth-form">
+                <label for="authName">Display name</label>
+                <input id="authName" placeholder="e.g. Maria Santos" />
+
+                <label for="authEmail">Email</label>
+                <input id="authEmail" type="email" placeholder="e.g. maria@example.com" />
+
+                <div class="provider-buttons">
+                  <button type="button" class="provider-button google" data-provider="google">Continue with Google</button>
+                  <button type="button" class="provider-button facebook" data-provider="facebook">Continue with Facebook</button>
+                </div>
+
+                <button id="logoutButton" type="button" class="secondary-button hidden">Log Out</button>
+                <p id="authStatus" class="status-text"></p>
+              </form>
+            </section>
+
+            <div class="nearest-card">
+              <p class="card-label">Nearest tourist spot</p>
+              <h3 id="nearestName">Waiting for GPS permission</h3>
+              <p id="nearestMeta">Enable location access to discover the closest featured destination.</p>
+            </div>
+
+            <div class="recommendation-preview">
+              <div class="section-heading">
+                <h3>Top picks right now</h3>
+                <span>Live ranking</span>
+              </div>
+              <div id="recommendationPreview" class="mini-list"></div>
+            </div>
+          </aside>
+        </div>
+      </header>
+
+      <main class="content-grid">
+        <section class="card span-two">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Interactive map</p>
+              <h2>Nationwide map with pins, filters, and route directions</h2>
+            </div>
+            <div class="map-controls">
+              <label for="regionFilter">Region</label>
+              <select id="regionFilter">
+                <option value="All">All Philippines</option>
+                <option value="Luzon">Luzon</option>
+                <option value="Visayas">Visayas</option>
+                <option value="Mindanao">Mindanao</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="hint">Click any point on the map to prepare a visit pin. Featured destinations and tourist pins are shown together.</p>
+          <div id="map"></div>
+
+          <div class="direction-bar">
+            <div>
+              <label for="directionsLocation">Route destination</label>
+              <select id="directionsLocation"></select>
+            </div>
+            <div>
+              <label for="travelMode">Travel mode</label>
+              <select id="travelMode">
+                <option value="driving">Driving</option>
+                <option value="walking">Walking</option>
+                <option value="transit">Transit</option>
+              </select>
+            </div>
+            <div class="direction-action">
+              <label>&nbsp;</label>
+              <button id="openDirectionsButton" class="secondary-button" type="button">Open Route in Google Maps</button>
+            </div>
+          </div>
+
+          <form id="visitForm" class="form-grid">
+            <div>
+              <label for="locationSelect">Nearest destination</label>
+              <select id="locationSelect" name="locationId"></select>
+            </div>
+            <div>
+              <label for="customPlaceName">Custom place name</label>
+              <input id="customPlaceName" name="customPlaceName" placeholder="Optional if your pin is not in the featured list" />
+            </div>
+            <div class="full-width">
+              <label for="visitNote">Visit note</label>
+              <textarea
+                id="visitNote"
+                name="note"
+                placeholder="Short note about your visit, trip tip, or what you experienced"
+              ></textarea>
+            </div>
+            <div class="coordinate-row full-width">
+              <div>
+                <label for="latitude">Latitude</label>
+                <input id="latitude" name="latitude" readonly />
+              </div>
+              <div>
+                <label for="longitude">Longitude</label>
+                <input id="longitude" name="longitude" readonly />
+              </div>
+            </div>
+            <div class="full-width form-actions">
+              <div>
+                <button id="visitSubmitButton" class="primary-button" type="submit">Save Visit Pin</button>
+                <p id="visitLockNote" class="locked-note"></p>
+              </div>
+              <p id="visitStatus" class="status-text"></p>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Recommendations</p>
+              <h2>Smart destination ranking</h2>
+            </div>
+          </div>
+          <div id="recommendationList" class="stack-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Analytics</p>
+              <h2>Visitor insights for reports</h2>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="visitsChart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="ratingsChart"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Feedback</p>
+              <h2>Star ratings from travelers</h2>
+            </div>
+          </div>
+          <form id="feedbackForm" class="stack-form">
+            <label for="feedbackLocation">Location</label>
+            <select id="feedbackLocation"></select>
+
+            <label>Rating</label>
+            <div id="starRow" class="star-row" aria-label="rating selector"></div>
+            <p id="selectedRatingText" class="rating-text">Selected rating: 0 star</p>
+
+            <label for="feedbackMessage">Share your experience</label>
+            <textarea id="feedbackMessage" placeholder="What did you enjoy, and what should future tourists know?"></textarea>
+
+            <button id="feedbackSubmitButton" class="primary-button" type="submit">Submit Feedback</button>
+            <p id="feedbackLockNote" class="locked-note"></p>
+            <p id="feedbackStatus" class="status-text"></p>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Community</p>
+              <h2>Live comments feed</h2>
+            </div>
+          </div>
+          <form id="commentForm" class="stack-form">
+            <label for="commentMessage">Comment</label>
+            <textarea id="commentMessage" placeholder="Ask for tips, share updates, or help another traveler"></textarea>
+
+            <button id="commentSubmitButton" class="secondary-button" type="submit">Post Comment</button>
+            <p id="commentLockNote" class="locked-note"></p>
+            <p id="commentStatus" class="status-text"></p>
+          </form>
+          <div id="commentList" class="feed-list"></div>
+        </section>
+
+        <section class="card span-two">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Tourist media</p>
+              <h2>Upload travel photos and build a live visual gallery</h2>
+            </div>
+          </div>
+          <form id="photoForm" class="form-grid">
+            <div>
+              <label for="photoLocation">Location</label>
+              <select id="photoLocation"></select>
+            </div>
+            <div>
+              <label for="photoFile">Photo file</label>
+              <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" />
+            </div>
+            <div class="full-width">
+              <label for="photoCaption">Caption</label>
+              <textarea id="photoCaption" placeholder="What made this place memorable?"></textarea>
+            </div>
+            <div class="full-width form-actions">
+              <div>
+                <button id="photoSubmitButton" class="primary-button" type="submit">Upload Tourist Photo</button>
+                <p id="photoLockNote" class="locked-note"></p>
+              </div>
+              <p id="photoStatus" class="status-text"></p>
+            </div>
+          </form>
+          <div id="photoGallery" class="gallery-grid"></div>
+        </section>
+
+        <section class="card span-two" id="pwa">
+          <div class="section-heading">
+            <div>
+              <p class="section-tag">Deployment and PWA</p>
+              <h2>Ready for installable use and cloud deployment</h2>
+            </div>
+          </div>
+          <div class="pwa-grid">
+            <article class="pwa-card">
+              <h3>Installable app</h3>
+              <p>The app shell is cached through a service worker so repeat visits load faster on supported devices.</p>
+            </article>
+            <article class="pwa-card">
+              <h3>Online deployment</h3>
+              <p>The project includes a Render-ready deployment file so it can be published for access across the Philippines.</p>
+            </article>
+            <article class="pwa-card">
+              <h3>Social growth</h3>
+              <p>User accounts, photo uploads, pins, ratings, and comments all support a more community-driven tourism platform.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

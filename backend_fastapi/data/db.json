@@ -1,0 +1,275 @@
+{
+  "locations": [
+    {
+      "id": 1,
+      "name": "Bud Bongao Peak",
+      "region": "Mindanao",
+      "province": "Tawi-Tawi",
+      "city": "Bongao",
+      "latitude": 5.0361,
+      "longitude": 119.7716,
+      "description": "A sacred mountain destination known for its panoramic view, cultural value, and trekking experience.",
+      "tags": [
+        "Hiking",
+        "Culture",
+        "Viewpoint"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Intramuros",
+      "region": "Luzon",
+      "province": "Metro Manila",
+      "city": "Manila",
+      "latitude": 14.5896,
+      "longitude": 120.9747,
+      "description": "A historic walled city that highlights Spanish-era architecture, museums, and heritage tours.",
+      "tags": [
+        "History",
+        "Museums",
+        "City Walk"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Mayon Volcano",
+      "region": "Luzon",
+      "province": "Albay",
+      "city": "Legazpi",
+      "latitude": 13.257,
+      "longitude": 123.6857,
+      "description": "One of the country's most iconic natural landmarks, famous for its near-perfect cone shape.",
+      "tags": [
+        "Nature",
+        "Scenic",
+        "Adventure"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "El Nido",
+      "region": "Luzon",
+      "province": "Palawan",
+      "city": "El Nido",
+      "latitude": 11.2027,
+      "longitude": 119.4028,
+      "description": "A world-famous island destination with limestone cliffs, lagoons, and crystal-clear waters.",
+      "tags": [
+        "Island",
+        "Beach",
+        "Boat Tour"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Chocolate Hills",
+      "region": "Visayas",
+      "province": "Bohol",
+      "city": "Carmen",
+      "latitude": 9.8295,
+      "longitude": 124.1435,
+      "description": "A unique geological formation of rolling hills that turn brown during the dry season.",
+      "tags": [
+        "Nature",
+        "Landscape",
+        "Family Trip"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Kawasan Falls",
+      "region": "Visayas",
+      "province": "Cebu",
+      "city": "Badian",
+      "latitude": 9.8084,
+      "longitude": 123.3747,
+      "description": "A popular waterfall destination with turquoise water and canyoneering activities.",
+      "tags": [
+        "Waterfall",
+        "Adventure",
+        "Swimming"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Boracay White Beach",
+      "region": "Visayas",
+      "province": "Aklan",
+      "city": "Malay",
+      "latitude": 11.9674,
+      "longitude": 121.9248,
+      "description": "A vibrant beach destination known for powdery white sand, sunsets, and nightlife.",
+      "tags": [
+        "Beach",
+        "Nightlife",
+        "Relaxation"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Siargao Cloud 9",
+      "region": "Mindanao",
+      "province": "Surigao del Norte",
+      "city": "General Luna",
+      "latitude": 9.8482,
+      "longitude": 126.0459,
+      "description": "A surf and island-hopping hotspot that blends adventure, scenery, and laid-back travel.",
+      "tags": [
+        "Surfing",
+        "Island",
+        "Adventure"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Mount Apo Natural Park",
+      "region": "Mindanao",
+      "province": "Davao del Sur",
+      "city": "Digos",
+      "latitude": 6.9877,
+      "longitude": 125.2699,
+      "description": "The country's highest mountain and a favorite destination for trekking and eco-tourism.",
+      "tags": [
+        "Hiking",
+        "Nature",
+        "Eco-tourism"
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "id": 1,
+      "visitorName": "Luna",
+      "note": "Great sunrise and trail experience.",
+      "latitude": 5.0358,
+      "longitude": 119.7725,
+      "locationId": 1,
+      "customPlaceName": "",
+      "createdAt": "2026-03-25T06:20:00.000Z"
+    },
+    {
+      "id": 2,
+      "visitorName": "Marco",
+      "note": "White sand was amazing.",
+      "latitude": 11.9682,
+      "longitude": 121.9255,
+      "locationId": 7,
+      "customPlaceName": "",
+      "createdAt": "2026-03-26T09:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "visitorName": "Aira",
+      "note": "Amazing history tour.",
+      "latitude": 14.5893,
+      "longitude": 120.9751,
+      "locationId": 2,
+      "customPlaceName": "",
+      "createdAt": "2026-03-27T12:15:00.000Z"
+    }
+  ],
+  "feedback": [
+    {
+      "id": 1,
+      "name": "Kei",
+      "message": "Bud Bongao is peaceful and worth the hike.",
+      "rating": 5,
+      "locationId": 1,
+      "createdAt": "2026-03-26T08:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Nica",
+      "message": "Kawasan Falls is refreshing and easy to recommend.",
+      "rating": 4,
+      "locationId": 6,
+      "createdAt": "2026-03-27T10:10:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Sean",
+      "message": "Siargao felt vibrant and relaxing at the same time.",
+      "rating": 5,
+      "locationId": 8,
+      "createdAt": "2026-03-28T16:45:00.000Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "name": "Tess",
+      "comment": "Anyone who visited Tawi-Tawi recently, kumusta ang trail conditions sa Bud Bongao?",
+      "createdAt": "2026-03-28T07:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Jules",
+      "comment": "Nagustuhan ko yung idea na puwedeng mag-save ng sariling visited pins sa map.",
+      "createdAt": "2026-03-29T11:05:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "displayName": "Manual User",
+      "email": "manual@example.com",
+      "provider": "manual",
+      "initials": "MU",
+      "password_hash": "$2b$12$S0fM0dABBP95Bz1qWn.UEeGzS1WLYBi74QjRh07ad4V7z.cTcSBsK",
+      "createdAt": "2026-04-26T10:03:42.245981Z",
+      "lastLoginAt": "2026-04-26T10:03:42.600564Z"
+    },
+    {
+      "id": 2,
+      "displayName": "Manual Acct",
+      "email": "linking@test.com",
+      "provider": "google",
+      "initials": "MA",
+      "password_hash": "$2b$12$v.jN8a.ak4BWyoRtaC..sOBkEyRiU.9yF5JEGcb1QwAPTEISd9s4u",
+      "createdAt": "2026-04-26T10:04:06.622335Z",
+      "lastLoginAt": "2026-04-26T10:04:06.632490Z"
+    },
+    {
+      "id": 3,
+      "displayName": "Link Test FB",
+      "email": "link@example.com",
+      "provider": "facebook",
+      "initials": "LT",
+      "password_hash": "$2b$12$kaOhyzWb7BUjokfdbXnWi.2iYb.nqHAj6uhy6XZpOjKiMA6v.Rk1O",
+      "createdAt": "2026-04-26T10:04:39.690684Z",
+      "lastLoginAt": "2026-04-26T10:04:39.704114Z"
+    },
+    {
+      "id": 4,
+      "displayName": "Linking",
+      "email": "link2@example.com",
+      "provider": "google",
+      "initials": "L",
+      "password_hash": "$2b$12$FsVozCfc.y08UN4QMgWCqeRIv3hzW1U0ywPOreMIuljTOom72vQyu",
+      "createdAt": "2026-04-26T10:05:02.782121Z",
+      "lastLoginAt": "2026-04-26T10:05:03.129753Z"
+    },
+    {
+      "id": 5,
+      "displayName": "Linking Check",
+      "email": "linkcheck@test.com",
+      "provider": "google",
+      "initials": "LC",
+      "password_hash": "$2b$12$p6grGBfquO8aEx32jKDKuOOVFjNQqFt9ZmdmM9cb2Ff3Th/cgD9FW",
+      "createdAt": "2026-04-26T10:09:02.187350Z",
+      "lastLoginAt": "2026-04-26T10:09:02.201664Z"
+    },
+    {
+      "id": 6,
+      "displayName": "X",
+      "email": "linkman@test.com",
+      "provider": "facebook",
+      "initials": "X",
+      "password_hash": "$2b$12$w7Ojb693ghZGetsreKQDdOS16jwg9tUk13Bc7k/VoYg6qrTJ303aO",
+      "createdAt": "2026-04-26T10:11:32.154661Z",
+      "lastLoginAt": "2026-04-26T10:11:32.507752Z"
+    }
+  ],
+  "sessions": [],
+  "photos": []
+}
