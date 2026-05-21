@@ -31,8 +31,9 @@ else
     echo "   2. Install: adb install $APK"
     echo "   3. Or copy to phone and tap to install"
     echo ""
+    IP=$(hostname -I | awk '{print $1}')
     echo "🌐 Before using:"
-    echo "   Make sure backend is running on http://192.168.101.14:8000"
+    echo "   Make sure backend is running on http://${IP:-YOUR_IP}:8000"
   else
     echo "⚠️  Build finished but APK not found."
     echo "   Check for errors: tail -50 /tmp/flutter-build-complete.log"

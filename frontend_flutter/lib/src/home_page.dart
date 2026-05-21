@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'api_service.dart';
 import 'app.dart';
+import 'auth_page.dart';
 import 'models.dart';
 
 class RegionView {
@@ -81,7 +82,7 @@ class _TourismHomePageState extends State<TourismHomePage> {
   LatLng? _currentCoords;
   LatLng? _selectedCoords;
   LocationItem? _nearest;
-  XFile? _selectedImageFile;
+  List<XFile> _selectedImageFiles = const [];
 
   String _authStatus = '';
   String _visitStatus = '';
@@ -310,34 +311,6 @@ class _TourismHomePageState extends State<TourismHomePage> {
     }
   }
 
-  Future<void> _handleLogin(String provider) async {
-    setState(
-      () => _authStatus =
-          'Signing in with ${provider == 'google' ? 'Google' : 'Facebook'}...',
-    );
-    try {
-      final auth = await _api.login(
-        provider: provider,
-        displayName: _authNameController.text,
-        email: _authEmailController.text,
-      );
-      if (!mounted) return;
-      setState(() {
-        _session = SessionStateModel(
-          authenticated: auth.authenticated,
-          user: auth.user,
-        );
-        _authStatus = 'Signed in successfully.';
-      });
-      await _loadData();
-    } catch (error) {
-      if (!mounted) return;
-      setState(
-        () => _authStatus = error.toString().replaceFirst('Exception: ', ''),
-      );
-    }
-  }
-
   Future<void> _handleLogout() async {
     setState(() => _authStatus = 'Signing out...');
     try {
@@ -350,6 +323,15 @@ class _TourismHomePageState extends State<TourismHomePage> {
         _authEmailController.clear();
         _authPasswordController.clear();
       });
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => AuthPage(
+            homeEnableBoot: widget.enableBoot,
+            homeEnableRemoteTiles: widget.enableRemoteTiles,
+          ),
+        ),
+        (route) => false,
+      );
     } catch (error) {
       if (!mounted) return;
       setState(
@@ -438,45 +420,61 @@ class _TourismHomePageState extends State<TourismHomePage> {
   }
 
   Future<void> _pickPhoto() async {
-    final image = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
+    final images = await _imagePicker.pickMultiImage(
       imageQuality: 88,
       maxWidth: 1800,
     );
-    if (!mounted || image == null) return;
+    if (!mounted || images.isEmpty) return;
     setState(() {
-      _selectedImageFile = image;
-      _photoStatus = '${image.name} selected.';
+      _selectedImageFiles = images;
+      _photoStatus =
+          '${images.length} photo${images.length == 1 ? '' : 's'} selected.';
     });
   }
 
   Future<void> _submitPhoto() async {
-    if (_selectedImageFile == null || _selectedPhotoLocationId == null) {
-      setState(() => _photoStatus = 'Choose an image file first.');
+    if (_selectedImageFiles.isEmpty || _selectedPhotoLocationId == null) {
+      setState(() => _photoStatus = 'Choose one or more image files first.');
       return;
     }
 
-    setState(() => _photoStatus = 'Uploading photo...');
+    final selectedFiles = List<XFile>.from(_selectedImageFiles);
+    setState(
+      () => _photoStatus =
+          'Uploading ${selectedFiles.length} photo${selectedFiles.length == 1 ? '' : 's'}...',
+    );
     try {
-      final bytes = await _selectedImageFile!.readAsBytes();
-      final extension = _selectedImageFile!.name.toLowerCase();
-      final mimeType = extension.endsWith('.png')
-          ? 'image/png'
-          : extension.endsWith('.webp')
-              ? 'image/webp'
-              : 'image/jpeg';
-      final imageData = 'data:$mimeType;base64,${base64Encode(bytes)}';
-      await _api.createPhoto(
-        locationId: _selectedPhotoLocationId!,
-        caption: _photoCaptionController.text,
-        imageData: imageData,
-        fileName: _selectedImageFile!.name,
-      );
+      for (var index = 0; index < selectedFiles.length; index++) {
+        final imageFile = selectedFiles[index];
+        if (mounted) {
+          setState(
+            () => _photoStatus =
+                'Uploading photo ${index + 1} of ${selectedFiles.length}...',
+          );
+        }
+
+        final bytes = await imageFile.readAsBytes();
+        final extension = imageFile.name.toLowerCase();
+        final mimeType = extension.endsWith('.png')
+            ? 'image/png'
+            : extension.endsWith('.webp')
+                ? 'image/webp'
+                : 'image/jpeg';
+        final imageData = 'data:$mimeType;base64,${base64Encode(bytes)}';
+        await _api.createPhoto(
+          locationId: _selectedPhotoLocationId!,
+          caption: _photoCaptionController.text,
+          imageData: imageData,
+          fileName: imageFile.name,
+        );
+      }
+
       _photoCaptionController.clear();
       if (!mounted) return;
       setState(() {
-        _selectedImageFile = null;
-        _photoStatus = 'Photo uploaded.';
+        _selectedImageFiles = const [];
+        _photoStatus =
+            '${selectedFiles.length} photo${selectedFiles.length == 1 ? '' : 's'} uploaded.';
       });
       await _loadData();
     } catch (error) {
@@ -734,7 +732,7 @@ class _TourismHomePageState extends State<TourismHomePage> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Text(
-              'Travelers can browse featured spots nationwide, sign in with Google-style or Facebook-style access, pin visited locations, upload photos, leave ratings, and help other tourists with comments and recommendations.',
+              'Travelers can browse featured spots nationwide, sign in with email access, pin visited locations, upload photos, leave ratings, and help other tourists with comments and recommendations.',
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: AppPalette.muted,
               ),
@@ -795,6 +793,62 @@ class _TourismHomePageState extends State<TourismHomePage> {
   }
 
   Widget _buildAuthCard(ThemeData theme) {
+    if (_session.authenticated) {
+      return _softCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _sectionHeading('Account access', 'Signed in traveler'),
+            const SizedBox(height: 10),
+            _innerPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _alpha(AppPalette.accent, 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      'Signed In',
+                      style: TextStyle(
+                        color: AppPalette.accentStrong,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Welcome back, ${_session.user?.displayName ?? 'Traveler'}. You can post pins, ratings, comments, and photos.',
+                    style: const TextStyle(
+                      color: AppPalette.muted,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            _secondaryButton(
+              label: 'Log Out',
+              onPressed: _handleLogout,
+              fullWidth: true,
+            ),
+            if (_authStatus.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(_authStatus,
+                  style: const TextStyle(color: AppPalette.muted)),
+            ],
+          ],
+        ),
+      );
+    }
+
     return _softCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -875,48 +929,6 @@ class _TourismHomePageState extends State<TourismHomePage> {
                 child: _gradientButton(
                   label: 'Create Account',
                   onPressed: _session.authenticated ? null : _handleRegister,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // OR Divider
-          Row(
-            children: [
-              const Expanded(child: Divider(thickness: 1, color: AppPalette.line)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'OR',
-                  style: TextStyle(
-                    color: AppPalette.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const Expanded(child: Divider(thickness: 1, color: AppPalette.line)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Social login buttons
-          Row(
-            children: [
-              Expanded(
-                child: _providerButton(
-                  label: 'Continue with Google',
-                  background: Colors.white,
-                  foreground: AppPalette.ink,
-                  outline: true,
-                  onPressed: () => _handleLogin('google'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _providerButton(
-                  label: 'Continue with Facebook',
-                  background: AppPalette.blue,
-                  foreground: Colors.white,
-                  onPressed: () => _handleLogin('facebook'),
                 ),
               ),
             ],
@@ -1801,11 +1813,7 @@ class _TourismHomePageState extends State<TourismHomePage> {
                             ),
                             if ((item.provider ?? '').isNotEmpty) ...[
                               const SizedBox(height: 10),
-                              _tag(
-                                item.provider == 'google'
-                                    ? 'Google'
-                                    : 'Facebook',
-                              ),
+                              _tag('Manual'),
                             ],
                             const SizedBox(height: 10),
                             Text(
@@ -1876,8 +1884,9 @@ class _TourismHomePageState extends State<TourismHomePage> {
                         border: Border.all(color: AppPalette.line),
                       ),
                       child: Text(
-                        _selectedImageFile?.name ??
-                            'Choose image (PNG, JPG, WEBP)',
+                        _selectedImageFiles.isEmpty
+                            ? 'Choose images (PNG, JPG, WEBP)'
+                            : '${_selectedImageFiles.length} selected: ${_selectedImageFiles.take(3).map((file) => file.name).join(', ')}${_selectedImageFiles.length > 3 ? '...' : ''}',
                       ),
                     ),
                   ),
@@ -1904,7 +1913,9 @@ class _TourismHomePageState extends State<TourismHomePage> {
             runSpacing: 10,
             children: [
               _gradientButton(
-                label: 'Upload Tourist Photo',
+                label: _selectedImageFiles.length <= 1
+                    ? 'Upload Tourist Photo'
+                    : 'Upload Tourist Photos',
                 onPressed: _session.authenticated ? _submitPhoto : null,
               ),
               if (!_session.authenticated)
@@ -2308,26 +2319,6 @@ class _TourismHomePageState extends State<TourismHomePage> {
       return SizedBox(width: double.infinity, child: button);
     }
     return button;
-  }
-
-  Widget _providerButton({
-    required String label,
-    required Color background,
-    required Color foreground,
-    bool outline = false,
-    required VoidCallback? onPressed,
-  }) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        side: BorderSide(color: outline ? AppPalette.line : background),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-      child: Text(label, textAlign: TextAlign.center),
-    );
   }
 
   Widget _pillButton({required String label, required VoidCallback onPressed}) {

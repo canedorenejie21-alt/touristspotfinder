@@ -30,29 +30,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
         # Note: Render will generate a random value; override with your own in dashboard
-      # OAuth - Fill these in Render dashboard with your real credentials
-      - key: GOOGLE_CLIENT_ID
-        fromSecret: google_client_id
-      - key: GOOGLE_CLIENT_SECRET
-        fromSecret: google_client_secret
-      - key: FACEBOOK_APP_ID
-        fromSecret: facebook_app_id
-      - key: FACEBOOK_APP_SECRET
-        fromSecret: facebook_app_secret
-      # Production HTTPS redirect URIs
-      - key: PRODUCTION_OAUTH_REDIRECT_URI
-        value: "https://yourdomain.com/api/auth/callback.html"
-      - key: PRODUCTION_ALLOWED_REDIRECTS
-        value: "https://yourdomain.com/api/auth/callback.html,https://www.yourdomain.com/api/auth/callback.html"
-      # Development fallbacks (for local testing, ignored in production)
-      - key: OAUTH_REDIRECT_URI
-        value: "http://localhost:8000/api/auth/callback.html"
-      - key: ALLOWED_OAUTH_REDIRECTS
-        value: "http://localhost:8000/api/auth/callback.html,http://localhost:3000/api/auth/callback.html"
-      # Optional Firebase (uncomment and configure if using)
-      # - key: USE_FIREBASE
-      #   value: "true"
-      # - key: FIREBASE_CREDENTIALS_PATH
-      #   value: "/opt/render/project/src/firebase-service-account.json"
-      # - key: FIREBASE_STORAGE_BUCKET
-      #   value: "your-project.appspot.com"
+      # PostgreSQL / Neon - paste your Neon pooled or direct connection string in Render dashboard
+      - key: DATABASE_URL
+        sync: false

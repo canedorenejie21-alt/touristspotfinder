@@ -13,6 +13,7 @@ let userMarker = null;
 let selectedRating = 0;
 let visitsChart;
 let ratingsChart;
+let selectedPhotoFiles = [];
 
 let appState = {
   session: { authenticated: false, user: null },
@@ -56,6 +57,67 @@ function getActiveRegion() {
 function getCurrentDestination() {
   const destinationId = Number(document.getElementById("directionsLocation").value);
   return appState.locations.find((location) => location.id === destinationId) || appState.locations[0] || null;
+}
+
+function toNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function normalizeAnalytics(analytics) {
+  const totals = analytics?.totals || {};
+
+  return {
+    totals: {
+      locations: toNumber(totals.locations ?? analytics?.totalLocations),
+      pins: toNumber(totals.pins ?? analytics?.totalPins),
+      photos: toNumber(totals.photos ?? analytics?.totalPhotos),
+      users: toNumber(totals.users ?? analytics?.totalUsers),
+      averageRating: toNumber(totals.averageRating ?? analytics?.averageRating)
+    },
+    visitsByRegion: analytics?.visitsByRegion || { Luzon: 0, Visayas: 0, Mindanao: 0 },
+    ratingsBreakdown: analytics?.ratingsBreakdown || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+  };
+}
+
+function getFileKey(file) {
+  return `${file.name}-${file.size}-${file.lastModified}`;
+}
+
+function renderSelectedPhotoFiles() {
+  const selectedFilesText = document.getElementById("selectedPhotoFiles");
+  const submitButton = document.getElementById("photoSubmitButton");
+  if (!selectedFilesText || !submitButton) {
+    return;
+  }
+
+  if (!selectedPhotoFiles.length) {
+    selectedFilesText.textContent = "No photos selected yet.";
+    submitButton.textContent = "Upload Tourist Photos";
+    return;
+  }
+
+  const previewNames = selectedPhotoFiles.slice(0, 3).map((file) => file.name).join(", ");
+  const extraCount = selectedPhotoFiles.length > 3 ? `, +${selectedPhotoFiles.length - 3} more` : "";
+  selectedFilesText.textContent = `${selectedPhotoFiles.length} selected: ${previewNames}${extraCount}`;
+  submitButton.textContent =
+    selectedPhotoFiles.length === 1 ? "Upload Tourist Photo" : `Upload ${selectedPhotoFiles.length} Tourist Photos`;
+}
+
+function handlePhotoFileChange(event) {
+  const incomingFiles = [...event.target.files];
+  const knownFiles = new Set(selectedPhotoFiles.map(getFileKey));
+
+  incomingFiles.forEach((file) => {
+    const key = getFileKey(file);
+    if (!knownFiles.has(key)) {
+      selectedPhotoFiles.push(file);
+      knownFiles.add(key);
+    }
+  });
+
+  event.target.value = "";
+  renderSelectedPhotoFiles();
 }
 
 function createStarButtons() {
@@ -110,11 +172,12 @@ function updateStats() {
     return;
   }
 
-  document.getElementById("totalLocations").textContent = appState.analytics.totalLocations;
-  document.getElementById("totalPins").textContent = appState.analytics.totalPins;
-  document.getElementById("averageRating").textContent = appState.analytics.averageRating.toFixed(1);
-  document.getElementById("totalPhotos").textContent = appState.analytics.totalPhotos;
-  document.getElementById("totalUsers").textContent = appState.analytics.totalUsers;
+  const totals = appState.analytics.totals;
+  document.getElementById("totalLocations").textContent = totals.locations;
+  document.getElementById("totalPins").textContent = totals.pins;
+  document.getElementById("averageRating").textContent = totals.averageRating.toFixed(1);
+  document.getElementById("totalPhotos").textContent = totals.photos;
+  document.getElementById("totalUsers").textContent = totals.users;
 }
 
 function renderSession() {
@@ -125,26 +188,31 @@ function renderSession() {
   const logoutButton = document.getElementById("logoutButton");
   const authName = document.getElementById("authName");
   const authEmail = document.getElementById("authEmail");
-  const providerButtons = document.querySelectorAll(".provider-button");
+  const authPassword = document.getElementById("authPassword");
+  const authButtons = [document.getElementById("manualLoginButton"), document.getElementById("manualRegisterButton")];
 
   if (authenticated && user) {
-    sessionBadge.textContent = `${user.initials} • ${user.provider === "google" ? "Google" : "Facebook"}`;
+    sessionBadge.textContent = `${user.initials} • Manual`;
     sessionText.textContent = `Signed in as ${user.displayName}. Your pins, feedback, comments, and uploads will post under this account.`;
     logoutButton.classList.remove("hidden");
     authName.classList.add("hidden");
     authEmail.classList.add("hidden");
+    authPassword.classList.add("hidden");
     authName.previousElementSibling.classList.add("hidden");
     authEmail.previousElementSibling.classList.add("hidden");
-    providerButtons.forEach((button) => button.classList.add("hidden"));
+    authPassword.previousElementSibling.classList.add("hidden");
+    authButtons.forEach((button) => button.classList.add("hidden"));
   } else {
     sessionBadge.textContent = "Guest Mode";
     sessionText.textContent = "Browse freely, then sign in to post pins, feedback, comments, and photos.";
     logoutButton.classList.add("hidden");
     authName.classList.remove("hidden");
     authEmail.classList.remove("hidden");
+    authPassword.classList.remove("hidden");
     authName.previousElementSibling.classList.remove("hidden");
     authEmail.previousElementSibling.classList.remove("hidden");
-    providerButtons.forEach((button) => button.classList.remove("hidden"));
+    authPassword.previousElementSibling.classList.remove("hidden");
+    authButtons.forEach((button) => button.classList.remove("hidden"));
   }
 }
 
@@ -152,7 +220,7 @@ function updateAuthLocks() {
   const authenticated = Boolean(appState.session?.authenticated);
   const lockMessage = authenticated
     ? `Posting as ${appState.session.user.displayName}`
-    : "Log in with Google or Facebook to post.";
+    : "Log in with email to post.";
 
   const targets = [
     ["visitSubmitButton", "visitLockNote"],
@@ -208,7 +276,7 @@ function renderComments() {
 
   appState.comments.forEach((item) => {
     const providerTag = item.provider
-      ? `<span class="tag-pill">${item.provider === "google" ? "Google" : "Facebook"}</span>`
+      ? `<span class="tag-pill">Manual</span>`
       : "";
     const card = document.createElement("article");
     card.className = "comment-card";
@@ -511,7 +579,7 @@ async function loadData() {
     comments,
     photos,
     recommendations,
-    analytics
+    analytics: normalizeAnalytics(analytics)
   };
 
   populateLocationSelects();
@@ -527,52 +595,70 @@ async function loadData() {
 
 let accessToken = null;
 
-async function handleLogin(provider) {
-  const status = document.getElementById("authStatus");
-  const displayName = document.getElementById("authName").value.trim();
-  const email = document.getElementById("authEmail").value.trim();
-  const providerName = provider === "google" ? "Google" : "Facebook";
-
-  if (!displayName) {
-    status.textContent = "Enter your display name first.";
-    document.getElementById("authName").focus();
-    return;
+function setAuthenticatedSession(result, status) {
+  if (result.accessToken) {
+    accessToken = result.accessToken;
+    localStorage.setItem("accessToken", accessToken);
+  } else {
+    localStorage.removeItem("accessToken");
+    accessToken = null;
   }
 
-  if (!email || !email.includes("@")) {
-    status.textContent = "Enter a valid email address first.";
+  appState.session = {
+    authenticated: Boolean(result.authenticated),
+    user: result.user || null
+  };
+  status.textContent = "Signed in successfully.";
+  renderSession();
+  updateAuthLocks();
+}
+
+async function handleManualLogin() {
+  const status = document.getElementById("authStatus");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  if (!email || !email.includes("@") || !password) {
+    status.textContent = "Enter your email and password.";
     document.getElementById("authEmail").focus();
     return;
   }
 
-  status.textContent = `Signing in with ${providerName}...`;
+  status.textContent = "Signing in...";
 
   try {
-    const result = await fetchJson("/api/auth/login", {
+    const result = await fetchJson("/api/auth/login-manual", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider,
-        displayName,
-        email
-      })
+      body: JSON.stringify({ email, password })
     });
+    setAuthenticatedSession(result, status);
+    await loadData();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
 
-    if (result.accessToken) {
-      accessToken = result.accessToken;
-      localStorage.setItem("accessToken", accessToken);
-    } else {
-      localStorage.removeItem("accessToken");
-      accessToken = null;
-    }
+async function handleManualRegister() {
+  const status = document.getElementById("authStatus");
+  const displayName = document.getElementById("authName").value.trim();
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
 
-    appState.session = {
-      authenticated: Boolean(result.authenticated),
-      user: result.user || null
-    };
-    status.textContent = "Signed in successfully.";
-    renderSession();
-    updateAuthLocks();
+  if (!displayName || !email.includes("@") || password.length < 6) {
+    status.textContent = "Enter your name, valid email, and a 6+ character password.";
+    return;
+  }
+
+  status.textContent = "Creating account...";
+
+  try {
+    const result = await fetchJson("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName, email, password })
+    });
+    setAuthenticatedSession(result, status);
     await loadData();
   } catch (error) {
     status.textContent = error.message;
@@ -592,6 +678,7 @@ async function handleLogout() {
     localStorage.removeItem("accessToken");
     document.getElementById("authName").value = "";
     document.getElementById("authEmail").value = "";
+    document.getElementById("authPassword").value = "";
     status.textContent = "Logged out.";
     await loadSession();
   } catch (error) {
@@ -703,31 +790,35 @@ function readFileAsDataUrl(file) {
 async function handlePhotoSubmit(event) {
   event.preventDefault();
   const status = document.getElementById("photoStatus");
-  const fileInput = document.getElementById("photoFile");
-  const file = fileInput.files[0];
+  const files = [...selectedPhotoFiles];
 
-  if (!file) {
-    status.textContent = "Choose an image file first.";
+  if (!files.length) {
+    status.textContent = "Choose one or more image files first.";
     return;
   }
 
-  status.textContent = "Uploading photo...";
+  status.textContent = `Uploading ${files.length} photo${files.length === 1 ? "" : "s"}...`;
 
   try {
-    const imageData = await readFileAsDataUrl(file);
-    await fetchJson("/api/photos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        locationId: document.getElementById("photoLocation").value,
-        caption: document.getElementById("photoCaption").value,
-        imageData,
-        fileName: file.name
-      })
-    });
+    for (const [index, file] of files.entries()) {
+      status.textContent = `Uploading photo ${index + 1} of ${files.length}...`;
+      const imageData = await readFileAsDataUrl(file);
+      await fetchJson("/api/photos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locationId: document.getElementById("photoLocation").value,
+          caption: document.getElementById("photoCaption").value,
+          imageData,
+          fileName: file.name
+        })
+      });
+    }
 
     event.target.reset();
-    status.textContent = "Photo uploaded.";
+    selectedPhotoFiles = [];
+    renderSelectedPhotoFiles();
+    status.textContent = `${files.length} photo${files.length === 1 ? "" : "s"} uploaded.`;
     await loadData();
   } catch (error) {
     status.textContent = error.message;
@@ -756,6 +847,7 @@ function bindEvents() {
   document.getElementById("visitForm").addEventListener("submit", handleVisitSubmit);
   document.getElementById("feedbackForm").addEventListener("submit", handleFeedbackSubmit);
   document.getElementById("commentForm").addEventListener("submit", handleCommentSubmit);
+  document.getElementById("photoFile").addEventListener("change", handlePhotoFileChange);
   document.getElementById("photoForm").addEventListener("submit", handlePhotoSubmit);
   document.getElementById("authForm").addEventListener("submit", (e) => e.preventDefault());
   document.getElementById("findMeButton").addEventListener("click", () => useGeolocation({ saveAsSelected: false }));
@@ -765,10 +857,8 @@ function bindEvents() {
   document.getElementById("openDirectionsButton").addEventListener("click", openDirections);
   document.getElementById("travelMode").addEventListener("change", renderMap);
   document.getElementById("logoutButton").addEventListener("click", handleLogout);
-
-  document.querySelectorAll(".provider-button").forEach((button) => {
-    button.addEventListener("click", () => handleLogin(button.dataset.provider));
-  });
+  document.getElementById("manualLoginButton").addEventListener("click", handleManualLogin);
+  document.getElementById("manualRegisterButton").addEventListener("click", handleManualRegister);
 
   window.setInterval(() => {
     loadData().catch(() => {});

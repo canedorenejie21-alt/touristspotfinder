@@ -22,7 +22,7 @@
     />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/styles.css?v=island-refresh-1" />
   </head>
   <body>
     <div class="page-shell">
@@ -40,10 +40,10 @@
 
         <div class="hero-grid">
           <section class="hero-copy">
-            <p class="kicker">Smart travel, social sign-in, route planning, and tourist-generated media</p>
+              <p class="kicker">Smart travel, secure sign-in, route planning, and tourist-generated media</p>
             <h2>Explore the Philippines, get directions, pin your trip, and share real travel moments.</h2>
             <p class="lead">
-              Travelers can browse featured spots nationwide, sign in with Google-style or Facebook-style access, pin visited
+              Travelers can browse featured spots nationwide, sign in with email access, pin visited
               locations, upload photos, leave ratings, and help other tourists with comments and recommendations.
             </p>
 
@@ -81,7 +81,7 @@
               <div class="section-heading">
                 <div>
                   <p class="section-tag">Account access</p>
-                  <h2>Social-style login</h2>
+                  <h2>Email login</h2>
                 </div>
               </div>
 
@@ -97,9 +97,12 @@
                 <label for="authEmail">Email</label>
                 <input id="authEmail" type="email" placeholder="e.g. maria@example.com" />
 
-                <div class="provider-buttons">
-                  <button type="button" class="provider-button google" data-provider="google">Continue with Google</button>
-                  <button type="button" class="provider-button facebook" data-provider="facebook">Continue with Facebook</button>
+                <label for="authPassword">Password</label>
+                <input id="authPassword" type="password" placeholder="At least 6 characters" />
+
+                <div class="auth-buttons">
+                  <button id="manualLoginButton" type="button" class="secondary-button">Log In</button>
+                  <button id="manualRegisterButton" type="button" class="primary-button">Create Account</button>
                 </div>
 
                 <button id="logoutButton" type="button" class="secondary-button hidden">Log Out</button>
@@ -281,8 +284,9 @@
               <select id="photoLocation"></select>
             </div>
             <div>
-              <label for="photoFile">Photo file</label>
-              <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" />
+              <label for="photoFile">Photo files</label>
+              <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+              <p id="selectedPhotoFiles" class="status-text">No photos selected yet.</p>
             </div>
             <div class="full-width">
               <label for="photoCaption">Caption</label>
@@ -290,7 +294,7 @@
             </div>
             <div class="full-width form-actions">
               <div>
-                <button id="photoSubmitButton" class="primary-button" type="submit">Upload Tourist Photo</button>
+                <button id="photoSubmitButton" class="primary-button" type="submit">Upload Tourist Photos</button>
                 <p id="photoLockNote" class="locked-note"></p>
               </div>
               <p id="photoStatus" class="status-text"></p>
@@ -330,6 +334,6 @@
       crossorigin=""
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/app.js"></script>
+    <script src="/js/app.js?v=multi-photo-2"></script>
   </body>
 </html>

@@ -17,9 +17,10 @@ class ApiService {
   ApiService({http.Client? client}) : _client = client ?? http.Client();
 
   static const _tokenKey = 'tourism_access_token';
+  static const _requestTimeout = Duration(seconds: 12);
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.101.14:8000',
+    defaultValue: 'http://localhost:8000',
   );
 
   final http.Client _client;
@@ -70,11 +71,21 @@ class ApiService {
     Map<String, dynamic>? body,
     Map<String, dynamic>? query,
   }) async {
-    final response = await _client.send(
-      http.Request(method, _uri(path, query))
-        ..headers.addAll(_headers())
-        ..body = body == null ? '' : jsonEncode(body),
-    );
+    late final http.StreamedResponse response;
+    try {
+      response = await _client
+          .send(
+            http.Request(method, _uri(path, query))
+              ..headers.addAll(_headers())
+              ..body = body == null ? '' : jsonEncode(body),
+          )
+          .timeout(_requestTimeout);
+    } catch (_) {
+      throw ApiException(
+        'Cannot reach the backend at $baseUrl. Make sure the server is running and your phone is on the same WiFi.',
+      );
+    }
+
     final payload = await response.stream.bytesToString();
     final decoded = payload.isEmpty ? null : jsonDecode(payload);
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -92,43 +103,20 @@ class ApiService {
     return SessionStateModel.fromJson(json);
   }
 
-  Future<AuthResponse> login({
-    required String provider,
-    required String displayName,
-    required String email,
-  }) async {
-    final json =
-        await _request(
-              'POST',
-              '/api/auth/login',
-              body: {
-                'provider': provider,
-                'displayName': displayName,
-                'email': email,
-              },
-            )
-            as Map<String, dynamic>;
-    final response = AuthResponse.fromJson(json);
-    await persistToken(response.accessToken);
-    return response;
-  }
-
   Future<AuthResponse> register({
     required String displayName,
     required String email,
     required String password,
   }) async {
-    final json =
-        await _request(
-          'POST',
-          '/api/auth/register',
-          body: {
-            'displayName': displayName,
-            'email': email,
-            'password': password,
-          },
-        )
-        as Map<String, dynamic>;
+    final json = await _request(
+      'POST',
+      '/api/auth/register',
+      body: {
+        'displayName': displayName,
+        'email': email,
+        'password': password,
+      },
+    ) as Map<String, dynamic>;
     final response = AuthResponse.fromJson(json);
     await persistToken(response.accessToken);
     return response;
@@ -138,16 +126,14 @@ class ApiService {
     required String email,
     required String password,
   }) async {
-    final json =
-        await _request(
-          'POST',
-          '/api/auth/login-manual',
-          body: {
-            'email': email,
-            'password': password,
-          },
-        )
-        as Map<String, dynamic>;
+    final json = await _request(
+      'POST',
+      '/api/auth/login-manual',
+      body: {
+        'email': email,
+        'password': password,
+      },
+    ) as Map<String, dynamic>;
     final response = AuthResponse.fromJson(json);
     await persistToken(response.accessToken);
     return response;
@@ -159,13 +145,11 @@ class ApiService {
   }
 
   Future<List<LocationItem>> getLocations({String? region}) async {
-    final json =
-        await _request(
-              'GET',
-              '/api/locations',
-              query: region == null ? null : {'region': region},
-            )
-            as List<dynamic>;
+    final json = await _request(
+      'GET',
+      '/api/locations',
+      query: region == null ? null : {'region': region},
+    ) as List<dynamic>;
     return json
         .map(
           (item) =>
@@ -229,13 +213,11 @@ class ApiService {
   }
 
   Future<LocationItem> getNearest(double latitude, double longitude) async {
-    final json =
-        await _request(
-              'GET',
-              '/api/nearest',
-              query: {'lat': latitude, 'lng': longitude},
-            )
-            as Map<String, dynamic>;
+    final json = await _request(
+      'GET',
+      '/api/nearest',
+      query: {'lat': latitude, 'lng': longitude},
+    ) as Map<String, dynamic>;
     return LocationItem.fromJson(json);
   }
 

@@ -10,6 +10,24 @@ echo ""
 
 cd /home/suwang/Philippine_tourism_guide_system/frontend_flutter
 
+if [ -z "$API_BASE_URL" ]; then
+  IP=$(hostname -I | awk '{print $1}')
+  if [ -z "$IP" ]; then
+    echo "❌ Could not detect IP address."
+    echo "Set API_BASE_URL to your deployed backend, for example:"
+    echo "API_BASE_URL=https://your-service.onrender.com ./build-final-apk.sh"
+    exit 1
+  fi
+  API_BASE_URL="http://${IP}:8000"
+  echo "✅ Using local same-WiFi API URL"
+else
+  echo "✅ Using production API URL from API_BASE_URL"
+fi
+
+echo "✅ APK API URL: $API_BASE_URL"
+echo "   For a published app, this must be an online HTTPS backend."
+echo ""
+
 # Step 1: Clean
 echo "1️⃣ Cleaning previous build..."
 flutter clean
@@ -22,7 +40,7 @@ flutter pub get
 echo "3️⃣ Building APK with custom icon and email validation..."
 echo "   This takes 10-20 minutes. Check progress: tail -f /tmp/apk-build-final.log"
 echo ""
-flutter build apk --release 2>&1 | tee /tmp/apk-build-final.log
+flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" 2>&1 | tee /tmp/apk-build-final.log
 
 # Step 4: Result
 if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
@@ -44,7 +62,7 @@ if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
   echo "   source .venv/bin/activate"
   echo "   uvicorn app.main:app --host 0.0.0.0 --port 8000"
   echo ""
-  echo "🌐 Phone browser test: http://192.168.101.14:8000/api/health"
+  echo "🌐 Phone browser test: ${API_BASE_URL}/api/health"
   echo "   Should show: {\"status\":\"ok\"}"
 else
   echo ""

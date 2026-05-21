@@ -223,7 +223,7 @@
       "id": 2,
       "displayName": "Manual Acct",
       "email": "linking@test.com",
-      "provider": "google",
+      "provider": "manual",
       "initials": "MA",
       "password_hash": "$2b$12$v.jN8a.ak4BWyoRtaC..sOBkEyRiU.9yF5JEGcb1QwAPTEISd9s4u",
       "createdAt": "2026-04-26T10:04:06.622335Z",
@@ -233,7 +233,7 @@
       "id": 3,
       "displayName": "Link Test FB",
       "email": "link@example.com",
-      "provider": "facebook",
+      "provider": "manual",
       "initials": "LT",
       "password_hash": "$2b$12$kaOhyzWb7BUjokfdbXnWi.2iYb.nqHAj6uhy6XZpOjKiMA6v.Rk1O",
       "createdAt": "2026-04-26T10:04:39.690684Z",
@@ -243,7 +243,7 @@
       "id": 4,
       "displayName": "Linking",
       "email": "link2@example.com",
-      "provider": "google",
+      "provider": "manual",
       "initials": "L",
       "password_hash": "$2b$12$FsVozCfc.y08UN4QMgWCqeRIv3hzW1U0ywPOreMIuljTOom72vQyu",
       "createdAt": "2026-04-26T10:05:02.782121Z",
@@ -253,7 +253,7 @@
       "id": 5,
       "displayName": "Linking Check",
       "email": "linkcheck@test.com",
-      "provider": "google",
+      "provider": "manual",
       "initials": "LC",
       "password_hash": "$2b$12$p6grGBfquO8aEx32jKDKuOOVFjNQqFt9ZmdmM9cb2Ff3Th/cgD9FW",
       "createdAt": "2026-04-26T10:09:02.187350Z",
@@ -263,7 +263,7 @@
       "id": 6,
       "displayName": "X",
       "email": "linkman@test.com",
-      "provider": "facebook",
+      "provider": "manual",
       "initials": "X",
       "password_hash": "$2b$12$w7Ojb693ghZGetsreKQDdOS16jwg9tUk13Bc7k/VoYg6qrTJ303aO",
       "createdAt": "2026-04-26T10:11:32.154661Z",
@@ -271,5 +271,22 @@
     }
   ],
   "sessions": [],
-  "photos": []
+  "photos": [
+    {
+      "id": 2,
+      "userId": 7,
+      "locationId": 1,
+      "caption": "nhgviuhoivslfkdnvfjbioe",
+      "url": "/uploads/c36446e67051417eaa997bb2cc171c29.jpeg",
+      "createdAt": "2026-05-09T10:08:01.783397Z"
+    },
+    {
+      "id": 1,
+      "userId": 7,
+      "locationId": 1,
+      "caption": "maganda ako",
+      "url": "/uploads/1201dbfd54b249a3a19d4f3a5b012716.jpeg",
+      "createdAt": "2026-05-09T10:05:27.296414Z"
+    }
+  ]
 }

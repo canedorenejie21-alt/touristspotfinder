@@ -6,38 +6,29 @@ echo "Tourism Guide PH - APK Builder"
 echo "=========================================="
 echo ""
 
-# Get the computer's IP address (non-loopback)
-IP=$(hostname -I | awk '{print $1}')
+if [ -z "$API_BASE_URL" ]; then
+  # Get the computer's IP address (non-loopback) for local testing builds.
+  IP=$(hostname -I | awk '{print $1}')
 
-if [ -z "$IP" ]; then
-  echo "❌ Could not detect IP address."
-  echo "Please run: hostname -I"
-  echo "Then manually edit frontend_flutter/lib/src/api_service.dart"
-  exit 1
+  if [ -z "$IP" ]; then
+    echo "❌ Could not detect IP address."
+    echo "Set API_BASE_URL to your deployed backend, for example:"
+    echo "API_BASE_URL=https://your-service.onrender.com ./build-apk.sh"
+    exit 1
+  fi
+
+  API_BASE_URL="http://${IP}:8000"
+  echo "✅ Detected your computer's IP: $IP"
+  echo ""
+  echo "This local IP will be used in the APK for same-WiFi testing."
+  echo "For a published app, use: API_BASE_URL=https://your-service.onrender.com ./build-apk.sh"
+  echo ""
+else
+  echo "✅ Using production API URL from API_BASE_URL"
+  echo ""
 fi
 
-echo "✅ Detected your computer's IP: $IP"
-echo ""
-echo "This IP will be used in the APK so your phone can reach the backend."
-echo "Make sure your phone is on the same WiFi network as this computer."
-echo ""
-
-# Update api_service.dart with the IP
-API_FILE="frontend_flutter/lib/src/api_service.dart"
-
-if [ ! -f "$API_FILE" ]; then
-  echo "❌ File not found: $API_FILE"
-  exit 1
-fi
-
-# Backup original
-cp "$API_FILE" "${API_FILE}.backup"
-
-# Replace localhost with detected IP
-sed -i "s|defaultValue: 'http://localhost:8000'|defaultValue: 'http://${IP}:8000'|g" "$API_FILE"
-
-echo "✅ Updated $API_FILE"
-echo "   New API URL: http://${IP}:8000"
+echo "✅ APK API URL: $API_BASE_URL"
 echo ""
 
 # Check if Flutter is installed
@@ -64,10 +55,10 @@ echo ""
 
 # Build APK
 echo "Building APK (this may take 5-10 minutes)..."
-flutter build apk --release
+flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
 
 if [ $? -eq 0 ]; then
-  APK_PATH="frontend_flutter/build/app/outputs/flutter-apk/app-release.apk"
+  APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
   echo ""
   echo "✅ APK built successfully!"
   echo ""

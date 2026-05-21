@@ -157,7 +157,6 @@ adb install frontend_flutter/build/app/outputs/flutter-apk/app-release.apk
    - Create manual account (name, email, password)
    - Log out
    - Log back in with same credentials
-   - OR try Google/Facebook login (if OAuth configured)
 
 ---
 

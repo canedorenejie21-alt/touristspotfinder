@@ -1,15 +1,8 @@
 # FastAPI Backend
 
-This service replaces the original Node.js backend with FastAPI while keeping the same route structure.
+Backend API for Tourism Guide PH. It uses FastAPI, SQLAlchemy, PostgreSQL/Neon, JWT sessions, and local upload storage.
 
-## Features
-
-- Same `/api/...` endpoints as the original app
-- JWT-based session flow for the Flutter client
-- Firebase-ready persistence and storage support
-- Local JSON/file fallback for development before Firebase credentials are added
-
-## Run locally
+## Setup
 
 ```bash
 cd backend_fastapi
@@ -17,33 +10,49 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-
-## Firebase mode
 
 Set these in `.env`:
 
 ```env
-USE_FIREBASE=true
-FIREBASE_CREDENTIALS_PATH=/absolute/path/to/service-account.json
-FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-JWT_SECRET=replace-this
+JWT_SECRET=replace-with-random-secret
+DATABASE_URL=postgresql://USER:PASSWORD@HOST.neon.tech/DBNAME?sslmode=require
 ```
 
-Then seed Firestore from the migrated JSON data if you want the existing sample content:
+Run:
 
 ```bash
-cd backend_fastapi
-source .venv/bin/activate
-FIREBASE_CREDENTIALS_PATH=/absolute/path/to/service-account.json python scripts/seed_firestore.py
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Local fallback mode
+## Database
 
-If `USE_FIREBASE=false`, the API still runs using:
+When `DATABASE_URL` is set, the API connects to Neon PostgreSQL. Tables are created automatically. If the database is empty, seed data is imported from `data/db.json`.
 
-- `data/db.json` for structured data
-- `uploads/` for photo files
+If `DATABASE_URL` is not set, the backend falls back to local SQLite at `tourism.db`.
 
-That makes the rebuilt stack runnable immediately while Firebase credentials are being prepared.
+## Auth
+
+The system uses manual email/password authentication only:
+
+- `POST /api/auth/register`
+- `POST /api/auth/login-manual`
+- `POST /api/auth/logout`
+- `GET /api/session`
+
+Successful login returns a JWT token used by protected write routes.
+
+## Health Check
+
+```text
+GET /api/health
+```
+
+Expected Neon result:
+
+```json
+{
+  "status": "ok",
+  "database": "postgresql"
+}
+```
